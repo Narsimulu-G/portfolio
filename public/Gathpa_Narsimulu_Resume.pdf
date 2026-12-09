@@ -1,0 +1,105 @@
+%PDF-1.4
+%µ¶
+% Written by MuPDF 1.28.6
+
+1 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1>>
+endobj
+
+2 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2>>
+endobj
+
+3 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://www.linkedin.com/in/g-narsimulu/)>>/Border[0 0 0]/Rect[145.5769 769.8898 249.7573 780.4898]>>
+endobj
+
+4 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://portfolio-hnjw.vercel.app/)>>/Border[0 0 0]/Rect[356.5005 769.8898 449.6987 780.4898]>>
+endobj
+
+5 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Oblique/Encoding/WinAnsiEncoding/Name/F3>>
+endobj
+
+6 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://github.com/Narsimulu-G/DocuMind-AI)>>/Border[0 0 0]/Rect[532.5124 472.8898 559.2756 483.4898]>>
+endobj
+
+7 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://github.com/Narsimulu-G/InsightPilot)>>/Border[0 0 0]/Rect[532.5124 405.3898 559.2756 415.9898]>>
+endobj
+
+8 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://github.com/Narsimulu-G/blog-writting-agent)>>/Border[0 0 0]/Rect[532.5124 337.8898 559.2756 348.4898]>>
+endobj
+
+9 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://academy.claude.com/verify/271149b65909a48db9041571be1f3e1a)>>/Border[0 0 0]/Rect[367.0122 117.8898 393.2852 128.4898]>>
+endobj
+
+10 0 obj
+<</Type/Annot/Subtype/Link/A<</Type/Action/S/URI/URI(https://academy.claude.com/verify/d5d4fc394cd37d7fc619d8d1790c9719)>>/Border[0 0 0]/Rect[335.003 106.8898 361.276 117.4898]>>
+endobj
+
+11 0 obj
+<</Type/Page/Annots[3 0 R 4 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R]/Contents[15 0 R 16 0 R]/MediaBox[0 0 595.2756 841.8898]/Parent 14 0 R/Resources<</Font<</F2 2 0 R/F1 1 0 R/F3 5 0 R>>>>/Rotate 0/Trans<<>>>>
+endobj
+
+12 0 obj
+<</Type/Catalog/PageMode/UseNone/Pages 14 0 R>>
+endobj
+
+13 0 obj
+<</Author(Gathpa Narsimulu)/CreationDate(D:20261204035937+05'00')/Creator(anonymous)/Keywords()/ModDate(D:20261204035937+05'00')/Producer(ReportLab PDF Library - \(opensource\))/Subject(unspecified)/Title(Gathpa Narsimulu)/Trapped/False>>
+endobj
+
+14 0 obj
+<</Type/Pages/Count 1/Kids[11 0 R]>>
+endobj
+
+15 0 obj
+<</Length 10315>>
+stream
+q .121569 .231373 .388235 rg BT/F2 20 Tf 211.5078 797.8898 TD (Gathpa Narsimulu)Tj ET 0 0 0 rg BT/F1 8.6 Tf 149.6619 782.8898 TD (Hyderabad, Telangana, India | )Tj 187.3422 0 TD ( gnarsimulu.dev@gmail.com)Tj ET .121569 .372549 .658824 rg BT 145.5769 771.8898 TD (linkedin.com/in/g-narsimulu)Tj ET 0 0 0 rg BT 249.7573 771.8898 TD ( | )Tj ET .121569 .372549 .658824 rg BT 256.7749 771.8898 TD (github.com/Narsimulu-G)Tj ET 0 0 0 rg BT 349.4829 771.8898 TD ( | )Tj ET .121569 .372549 .658824 rg BT 356.5005 771.8898 TD (portfolio-hnjw.vercel.app)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 760.8898 TD (PROFESSIONAL SUMMARY)Tj ET .121569 .231373 .388235 RG .8 w 36 757.3898 m 559.2756 757.3898 l S 0 0 0 rg BT/F1 8.6 Tf 36 745.3898 TD (AI Engineer with an MCA in Artificial Intelligence & Machine Learning \(CGPA 8.35\) and hands-on experience building Generative AI)Tj ET BT/F1 8.6 Tf 36 734.3898 TD (applications using Python, LLMs, LangChain, and LangGraph. Built end-to-end RAG pipelines with vector databases and embeddings,)Tj ET BT/F1 8.6 Tf 36 723.3898 TD (and agentic AI workflows with tool calling and multi-step reasoning. Experienced in serving AI features through FastAPI and REST APIs,)Tj ET BT/F1 8.6 Tf 36 712.3898 TD (and in model training and evaluation with TensorFlow and PyTorch from an AI internship.)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 696.3898 TD (TECHNICAL SKILLS)Tj ET 36 692.8898 m 559.2756 692.8898 l S 0 0 0 rg BT/F2 8.6 Tf 36 680.8898 TD (Languages:)Tj ET BT/F1 8.6 Tf 137 680.8898 TD (Python, SQL)Tj ET BT/F2 8.6 Tf 36 669.8898 TD (Generative AI:)Tj ET BT/F1 8.6 Tf 137 669.8898 TD (LLMs, RAG, Prompt Engineering, AI Agents, LangChain, LangGraph, OpenAI API, Google Gemini API)Tj ET BT/F2 8.6 Tf 36 658.8898 TD (Vector Databases:)Tj ET BT/F1 8.6 Tf 137 658.8898 TD (FAISS, Embeddings, Semantic Search)Tj ET BT/F2 8.6 Tf 36 647.8898 TD (Machine Learning:)Tj ET BT/F1 8.6 Tf 137 647.8898 TD (Transformers, Hugging Face, Fine-Tuning, TensorFlow, PyTorch, Pandas, NumPy)Tj ET BT/F2 8.6 Tf 36 636.8898 TD (Backend & Databases:)Tj ET BT/F1 8.6 Tf 137 636.8898 TD (FastAPI, REST APIs, PostgreSQL, MySQL)Tj ET BT/F2 8.6 Tf 36 625.8898 TD (Tools & Deployment:)Tj ET BT/F1 8.6 Tf 137 625.8898 TD (Docker, AWS, Git, GitHub, Streamlit)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 609.8898 TD (WORK EXPERIENCE)Tj ET 36 606.3898 m 559.2756 606.3898 l S 0 0 0 rg BT/F2 8.6 Tf 36 594.3898 TD (Artificial Intelligence Intern | Krutanic)Tj ET BT/F1 8.6 Tf 477.5154 594.3898 TD <4a756e20323032362096204175672032303236>Tj ET BT/F3 8.6 Tf 36 583.3898 TD (Bangalore, India)Tj ET BT/F1 8.6 Tf 38 572.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 572.3898 TD (Cleaned and preprocessed raw datasets with Python, Pandas, and NumPy by fixing missing values, duplicates, and formatting errors,)Tj ET BT/F1 8.6 Tf 46 561.3898 TD (preparing them for machine learning applications.)Tj ET BT/F1 8.6 Tf 38 550.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 550.3898 TD (Performed text tokenization and data transformation to prepare textual data for model processing.)Tj ET BT/F1 8.6 Tf 38 539.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 539.3898 TD (Developed, tested, and integrated Python-based APIs with FastAPI to support backend functionality and AI workflow integration.)Tj ET BT/F1 8.6 Tf 38 528.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 528.3898 TD (Supported model training, testing, and evaluation in TensorFlow and PyTorch, gaining practical exposure to end-to-end AI/ML)Tj ET BT/F1 8.6 Tf 46 517.3898 TD (workflows.)Tj ET BT/F1 8.6 Tf 38 506.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 506.3898 TD (Collaborated with mentors on data preparation, backend development, and real-world AI applications.)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 490.3898 TD (PROJECTS)Tj ET 36 486.8898 m 559.2756 486.8898 l S 0 0 0 rg BT/F2 8.6 Tf 36 474.8898 TD <446f63754d696e642041492096205241472d426173656420504446205175657374696f6e20416e73776572696e6720417373697374616e74>Tj ET .121569 .372549 .658824 rg BT/F1 8.6 Tf 532.5124 474.8898 TD (GitHub)Tj ET 0 0 0 rg BT/F3 8.6 Tf 36 463.8898 TD (Python, LangChain, Google Gemini, FAISS, Hugging Face \(all-MiniLM-L6-v2\), PyPDF, PyMuPDF, Streamlit, Pytest)Tj ET BT/F1 8.6 Tf 38 452.8898 TD <7f>Tj ET BT/F1 8.6 Tf 46 452.8898 TD (Built a RAG assistant that lets users upload multiple PDFs, ask questions in plain English, and get answers that cite the source)Tj ET BT/F1 8.6 Tf 46 441.8898 TD (document and page number.)Tj ET BT/F1 8.6 Tf 38 430.8898 TD <7f>Tj ET BT/F1 8.6 Tf 46 430.8898 TD (Split PDF text into chunks, created embeddings with Hugging Face all-MiniLM-L6-v2, stored them in a FAISS vector database, and)Tj ET BT/F1 8.6 Tf 46 419.8898 TD (used Google Gemini to answer from the 4 most relevant chunks.)Tj ET BT/F2 8.6 Tf 36 407.3898 TD <496e736967687450696c6f7420962041492d506f7765726564204461746120416e616c797374204167656e74>Tj ET .121569 .372549 .658824 rg BT/F1 8.6 Tf 532.5124 407.3898 TD (GitHub)Tj ET 0 0 0 rg BT/F3 8.6 Tf 36 396.3898 TD (Python, LangGraph, LangChain, Google Gemini, SQLite, Pandas, NumPy, Plotly, Streamlit, Pytest)Tj ET BT/F1 8.6 Tf 38 385.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 385.3898 TD (Built an AI data analyst that answers business questions about an uploaded CSV file with SQL-based insights, KPIs, plain-English)Tj ET BT/F1 8.6 Tf 46 374.3898 TD (explanations, and interactive charts.)Tj ET BT/F1 8.6 Tf 38 363.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 363.3898 TD (Designed a LangGraph agent that uses Gemini to classify each question, runs and validates SQL queries on SQLite, and explains the)Tj ET BT/F1 8.6 Tf 46 352.3898 TD (results in business terms.)Tj ET BT/F2 8.6 Tf 36 339.8898 TD <426c6f672057726974696e67204167656e7420962041492d506f776572656420546563686e6963616c20426c6f672047656e657261746f72>Tj ET .121569 .372549 .658824 rg BT/F1 8.6 Tf 532.5124 339.8898 TD (GitHub)Tj ET 0 0 0 rg BT/F3 8.6 Tf 36 328.8898 TD (Python, LangGraph, Google Gemini, Tavily Search, Pydantic, Mermaid, Pillow, Streamlit)Tj ET BT/F1 8.6 Tf 38 317.8898 TD <7f>Tj ET BT/F1 8.6 Tf 46 317.8898 TD <4275696c742061204c616e674772617068206167656e74207468617420646563696465732077686574686572206120746f706963206e65656473206c697665207765622072657365617263682c206761746865727320736f7572636573207769746820546176696c79205365617263682c20616e6420706c616e73206120359639>Tj ET BT/F1 8.6 Tf 46 306.8898 TD (section blog outline with citations.)Tj ET BT/F1 8.6 Tf 38 295.8898 TD <7f>Tj ET BT/F1 8.6 Tf 46 295.8898 TD <57726f746520616c6c2073656374696f6e7320696e20706172616c6c656c207573696e6720616e206f7263686573747261746f7296776f726b6572207061747465726e2c2067656e65726174656420746563686e6963616c206469616772616d7320776974682047656d696e6920616e64204d65726d6169642c20616e64>Tj ET BT/F1 8.6 Tf 46 284.8898 TD (delivered the finished post through a Streamlit app with Markdown export.)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 267.3898 TD (EDUCATION)Tj ET 36 263.8898 m 559.2756 263.8898 l S 0 0 0 rg BT/F2 8.6 Tf 36 251.8898 TD (Guru Nanak University)Tj ET BT/F1 8.6 Tf 36 240.8898 TD <4d43412096204172746966696369616c20496e74656c6c6967656e63652026204d616368696e65204c6561726e696e672097204879646572616261642c205447>Tj ET BT/F1 8.6 Tf 472.7424 240.8898 TD <4a756e6520323032342096204a756c792032303236>Tj ET BT/F1 8.6 Tf 38 229.8898 TD <7f>Tj ET BT/F1 8.6 Tf 46 229.8898 TD (CGPA: 8.35)Tj ET BT/F2 8.6 Tf 36 217.3898 TD (Osmania University)Tj ET BT/F1 8.6 Tf 36 206.3898 TD <422e436f6d20436f6d7075746572204170706c69636174696f6e732097204879646572616261642c205447>Tj ET BT/F1 8.6 Tf 475.1332 206.3898 TD <41756720323032312096204d61792032303234>Tj ET BT/F1 8.6 Tf 38 195.3898 TD <7f>Tj ET BT/F1 8.6 Tf 46 195.3898 TD (CGPA: 7.23)Tj ET .121569 .231373 .388235 rg BT/F2 10.5 Tf 36 179.3898 TD (CERTIFICATIONS & ACHIEVEMENTS)Tj ET 36 175.8898 m 559.2756 175.8898 l S 0 0 0 rg BT/F1 8.6 Tf 38 163.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 163.8898 TD (Building Language Models on AWS)Tj ET BT/F1 8.6 Tf 190.781 163.8898 TD <20962041575320547261696e696e6720262043657274696669636174696f6e207c204e6f762032303236>Tj ET BT/F1 8.6 Tf 38 152.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 152.8898 TD (Foundations of Prompt Engineering)Tj ET BT/F1 8.6 Tf 192.6902 152.8898 TD <20962041575320547261696e696e6720262043657274696669636174696f6e207c204e6f762032303236>Tj ET BT/F1 8.6 Tf 38 141.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 141.8898 TD (Databricks Accredited Generative AI Fundamentals)Tj ET BT/F1 8.6 Tf 255.3326 141.8898 TD <20962044617461627269636b732041636164656d79207c204f63742032303236>Tj ET BT/F1 8.6 Tf 38 130.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 130.8898 TD (Apply AI at Work Pathway)Tj ET BT/F1 8.6 Tf 152.0896 130.8898 TD <2096204f70656e41492041636164656d79207c204f63742032303236202843726564656e7469616c2049443a2031393633393332393029>Tj ET BT/F1 8.6 Tf 38 119.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 119.8898 TD (AI Fluency: Framework & Foundations)Tj ET BT/F1 8.6 Tf 203.2166 119.8898 TD <209620436c617564652041636164656d792028416e7468726f70696329207c204f6374203230323620>Tj ET .121569 .372549 .658824 rg BT/F1 8.6 Tf 367.0122 119.8898 TD (\(verify\))Tj ET 0 0 0 rg BT/F1 8.6 Tf 38 108.8898 TD <7f>Tj ET BT/F2 8.6 Tf 46 108.8898 TD (AI Capabilities and Limitations)Tj ET BT/F1 8.6 Tf 171.2074 108.8898 TD <209620436c617564652041636164656d792028416e7468726f70696329207c204f6374203230323620>Tj ET .121569 .372549 .658824 rg BT/F1 8.6 Tf 335.003 108.8898 TD (\(verify\))Tj ET 0 0 0 rg BT/F1 8.6 Tf 38 97.88976 TD <7f>Tj ET BT/F2 8.6 Tf 46 97.88976 TD (Build Your Own AI Vision Chatbot Workshop, Project Completion)Tj ET BT/F1 8.6 Tf 312.6344 97.88976 TD <2096204e7874576176652041636164656d79207c204f63742032303236>Tj ET BT/F1 8.6 Tf 38 86.88976 TD <7f>Tj ET BT/F2 8.6 Tf 46 86.88976 TD (GenAI Powered Data Analytics Job Simulation)Tj ET BT/F1 8.6 Tf 235.2516 86.88976 TD <209620546174612028466f7261676529207c205365702032303236>Tj ET BT/F1 8.6 Tf 38 75.88976 TD <7f>Tj ET BT/F2 8.6 Tf 46 75.88976 TD (Artificial Intelligence Training Certification)Tj ET BT/F1 8.6 Tf 218.9976 75.88976 TD <2096204b727574616e696320536f6c7574696f6e732c2042656e67616c757275207c204a756e2032303236>Tj ET BT/F1 8.6 Tf 38 64.88976 TD <7f>Tj ET BT/F2 8.6 Tf 46 64.88976 TD (Generative AI Mega Workshop 2.0, Project Completion)Tj ET BT/F1 8.6 Tf 268.224 64.88976 TD <2096204e78745761766520284343425020342e302041636164656d7929207c205365702032303234>Tj ET Q
+endstream
+endobj
+
+16 0 obj
+<</Length 68>>
+stream
+
+q
+267.58506 780.31838 69.41904 11.81641 re
+h
+1 1 1 RG 1 1 1 rg B
+Q
+
+endstream
+endobj
+
+xref
+0 17
+0000000000 65535 f 
+0000000042 00000 n 
+0000000139 00000 n 
+0000000241 00000 n 
+0000000412 00000 n 
+0000000577 00000 n 
+0000000682 00000 n 
+0000000855 00000 n 
+0000001029 00000 n 
+0000001210 00000 n 
+0000001407 00000 n 
+0000001603 00000 n 
+0000001825 00000 n 
+0000001890 00000 n 
+0000002146 00000 n 
+0000002200 00000 n 
+0000012568 00000 n 
+
+trailer
+<</Size 17/Info 13 0 R/Root 12 0 R/ID[<47C7D96EDB0F4083420E558D9F1EDEC1><8EC0D79918D70D7E840519E35A2DE875>]>>
+startxref
+12686
+%%EOF

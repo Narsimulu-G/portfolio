@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { background: #fff; }
+body { @apply font-sans text-ink antialiased overflow-x-clip; }
+section[id] { scroll-margin-top: 5rem; }
+
+.grid-overlay {
+  background-image: linear-gradient(#0c111d 1px, transparent 1px), linear-gradient(90deg, #0c111d 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.pill { @apply inline-block rounded-full border border-ink/15 bg-white px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest; }
+
+.reveal-layer {
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y), black 100%, transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y), black 100%, transparent 100%);
+}
+
+@keyframes line-up { from { transform: translateY(110%); } to { transform: translateY(0); } }
+.line-up { display: block; animation: line-up 1s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.float { animation: float 5s ease-in-out infinite; }
+
+@keyframes spin3d { from { transform: rotateX(-22deg) rotateY(0); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+.cube { transform-style: preserve-3d; animation: spin3d 16s linear infinite; }
+.cube > span { backface-visibility: hidden; position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(0,85,255,.5); background: rgba(0,85,255,.07); }
+
+.tilt { transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .25s; }
+.tilt .sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 55%); }
+.tilt:hover .sheen { opacity: 1; }
+
+.intro-loader [data-loader-mark] { opacity: 0; }
+.intro-loader [data-loader-line] { transform: scaleX(0); }
+
+@media (min-width: 768px) {
+  #sec-showcase { scroll-margin-top: 0; }
+  .project-track {
+    width: max-content;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    padding: 0 max(10vw, calc(50vw - 16rem)) 0 max(2rem, calc((100% - 72rem) / 2 + 2rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-up, .float, .cube { animation: none; }
+  .tilt { transition: none; }
+  .intro-loader { display: none; }
+}
