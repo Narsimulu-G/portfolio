@@ -1,4 +1,4 @@
-# Gathpa Narsimulu — AI Portfolio & Owner Admin
+# G Narsimulu — AI Portfolio & Owner Admin
 
 Next.js App Router portfolio backed by MongoDB Atlas, Cloudinary, and an owner-only admin panel at `/admin`.
 
