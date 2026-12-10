@@ -40,6 +40,31 @@ async function fetchAllContentFromDb(): Promise<PortfolioContent> {
           };
         }
       }
+      if (key === "certifications" && typeof raw === "object" && raw !== null && "items" in raw) {
+        const obj = raw as { items?: unknown[] };
+        if (Array.isArray(obj.items)) {
+          const defaultById = new Map(
+            fallback.certifications.items.map((item) => [item.id, item]),
+          );
+          raw = {
+            ...obj,
+            items: obj.items.map((item) => {
+              if (typeof item !== "object" || item === null) return item;
+              const rec = item as Record<string, unknown>;
+              const def = typeof rec.id === "string" ? defaultById.get(rec.id) : undefined;
+              const hasFile = typeof rec.file === "string" && rec.file.length > 0;
+              return {
+                ...rec,
+                title: hasFile || !def ? rec.title : def.title,
+                issuer: typeof rec.issuer === "string" && rec.issuer ? rec.issuer : def?.issuer ?? "",
+                date: typeof rec.date === "string" && rec.date ? rec.date : def?.date ?? "",
+                file: hasFile ? rec.file : def?.file ?? "",
+                credentialUrl: typeof rec.credentialUrl === "string" ? rec.credentialUrl : "",
+              };
+            }),
+          };
+        }
+      }
       const parsed = SECTION_SCHEMAS[key].safeParse(raw);
       if (parsed.success) {
         (result as unknown as Record<SectionKey, unknown>)[key] = parsed.data;

@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 interface CursorMaskProps {
   monoSrc?: string;
   colorSrc?: string;
+  className?: string;
 }
 
 /** Monochrome portrait with a color layer revealed by mouse or finger. */
 export default function CursorMask({
   monoSrc = "/images/hero-mono.webp",
   colorSrc = "/images/hero-color.webp",
+  className = "aspect-square w-full [mask-image:linear-gradient(90deg,transparent,black_7%,black_93%,transparent)]",
 }: CursorMaskProps) {
   const box = useRef<HTMLDivElement>(null);
 
@@ -90,7 +92,7 @@ export default function CursorMask({
   return (
     <div
       ref={box}
-      className="relative aspect-square w-full [mask-image:linear-gradient(90deg,transparent,black_7%,black_93%,transparent)]"
+      className={`relative ${className}`}
       style={{ "--reveal-x": "50%", "--reveal-y": "38%", "--reveal-radius": "110px" } as React.CSSProperties}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

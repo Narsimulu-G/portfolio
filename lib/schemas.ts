@@ -72,12 +72,20 @@ export const optionalMediaAssetSchema = z
 
 export const heroSchema = z.object({
   eyebrow: cleanString(1, 100),
-  headlineWords: z.array(cleanString(1, 40)).min(1).max(6),
+  locationLabel: cleanString(0, 80).default("HYDERABAD, INDIA"),
+  headlineWords: z.array(cleanString(1, 60)).min(1).max(8),
+  headlineSubheading: cleanString(0, 140).default("I Build Intelligent AI Applications."),
+  subtitle: cleanString(0, 180).default("AI Engineer | Python Developer | Generative AI Enthusiast"),
   intro: cleanString(1, 500),
+  skillChips: z
+    .array(cleanString(1, 40))
+    .max(10)
+    .default(["Python", "Generative AI", "LLMs & RAG", "LangChain", "FastAPI"]),
   primaryButton: z.object({
     label: cleanString(1, 60),
     href: safeLinkSchema({ allowHash: true, allowRelative: true }),
   }),
+  resumeLabel: cleanString(1, 60).default("Download Résumé ↓"),
   resumeUrl: safeLinkSchema({ allowRelative: true }),
   portraitColor: mediaAssetSchema,
   portraitMono: mediaAssetSchema,
@@ -140,6 +148,7 @@ export const floatingBadgeSchema = z.object({
 export const skillsSchema = z.object({
   eyebrow: cleanString(1, 80).default("03 / Tech Stack & Ecosystem"),
   heading: cleanString(1, 160).default("The tools I build with."),
+  cubeLabel: cleanString(1, 8).default("AI"),
   groups: z.array(skillGroupSchema).min(1).max(15),
   floatingBadges: z.array(floatingBadgeSchema).max(12),
 });
@@ -176,6 +185,10 @@ export const educationSchema = z.object({
 export const certificationItemSchema = z.object({
   id: cleanString(1, 80),
   title: cleanString(1, 200),
+  issuer: cleanString(0, 120).default(""),
+  date: cleanString(0, 60).default(""),
+  file: optionalAssetUrlSchema.default(""),
+  credentialUrl: optionalHttpUrlSchema.default(""),
   order: z.number().int().min(0).max(1000),
   visible: z.boolean(),
 });
@@ -191,6 +204,8 @@ export const extraLinkSchema = z.object({
 
 export const contactSchema = z.object({
   ctaHeading: cleanString(1, 160).default("Let's build something intelligent."),
+  footerBio: cleanString(0, 240).default("Gathpa Narsimulu, AI Engineer based in Hyderabad, India."),
+  copyrightText: cleanString(0, 120).default("© 2026 Gathpa Narsimulu"),
   email: z.string().transform(cleanText).pipe(z.string().email().max(150)),
   phone: cleanString(0, 40).default(""),
   location: cleanString(1, 120),
@@ -203,6 +218,7 @@ export const contactSchema = z.object({
 });
 
 export const seoSchema = z.object({
+  brandMark: cleanString(1, 8).default("GN"),
   title: cleanString(1, 120),
   description: cleanString(1, 320),
   shareImage: optionalMediaAssetSchema,

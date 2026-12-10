@@ -39,7 +39,7 @@ node -e "console.log(require('bcryptjs').hashSync('YOUR_STRONG_PASSWORD', 12))"
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Paste the first output into `ADMIN_PASSWORD_HASH` (wrapped in **single quotes** `'...'` so Next.js does not expand `$` characters) and the second into `SESSION_SECRET` inside `.env.local`.
+Paste the first output into `ADMIN_PASSWORD_HASH` (in `.env.local`, escape every `$` as `\$`, e.g. `ADMIN_PASSWORD_HASH="\$2b\$12\$..."` so Next.js does not expand `$` variables; on Vercel UI paste the unescaped `$2b$12$...` hash) and the second into `SESSION_SECRET` inside `.env.local`.
 
 ---
 

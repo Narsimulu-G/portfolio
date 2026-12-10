@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { DEFAULT_CONTENT } from "@/lib/defaults";
 import { sanitizeHref, type PortfolioContent } from "@/lib/schemas";
+import CertificateGallery from "./CertificateGallery";
 import CursorMask from "./CursorMask";
 import ContactForm from "./ContactForm";
 import LenisScroll from "./LenisScroll";
@@ -50,12 +51,22 @@ function MaskHeading({ className, text }: { className: string; text: string }) {
   );
 }
 
+function splitMetricValue(raw: string): { primary: string; secondary: string | null } {
+  const trimmed = raw.trim();
+  const spaceIdx = trimmed.indexOf(" ");
+  if (spaceIdx === -1) return { primary: trimmed, secondary: null };
+  return {
+    primary: trimmed.slice(0, spaceIdx),
+    secondary: trimmed.slice(spaceIdx + 1).trim() || null,
+  };
+}
+
 export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: PortfolioContent }) {
   const root = useRef<HTMLDivElement>(null);
   const skillStage = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
-  const { hero, about, projects, skills, services, education, certifications, contact } = content;
+  const { hero, about, projects, skills, services, education, certifications, contact, seo } = content;
   const visibleProjects = projects.items.filter((p) => p.visible !== false).sort((a, b) => a.order - b.order);
   const visibleServices = services.items.filter((s) => s.visible !== false).sort((a, b) => a.order - b.order);
   const visibleEducation = education.items.filter((e) => e.visible !== false).sort((a, b) => a.order - b.order);
@@ -110,25 +121,23 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
       if (reduce) return;
 
       const tl = gsap.timeline();
-      tl.set("[data-hero-word]", { yPercent: 110 })
-        .set("[data-hero-fade]", { opacity: 0, y: 14 })
+      tl.set("[data-hero-fade]", { opacity: 0, y: 16 })
         .fromTo("[data-loader-mark]", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 0)
         .fromTo("[data-loader-line]", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.inOut" }, 0.16)
         .set("[data-loader]", { pointerEvents: "none" }, 0.66)
         .to("[data-loader]", { autoAlpha: 0, duration: 0.3, ease: "power2.inOut" }, 0.66)
         .set("[data-loader]", { display: "none" }, 0.98)
-        .to("[data-hero-word]", { yPercent: 0, duration: 0.84, stagger: 0.1, ease: "power3.out" }, 1)
-        .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 0.55, stagger: 0.07, ease: "power3.out", clearProps: "opacity,transform" }, 1.08)
-        .fromTo("[data-portrait]", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out", clearProps: "opacity" }, 1);
+        .to("[data-hero-fade]", { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" }, 1.0)
+        .fromTo("[data-portrait]", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power2.out", clearProps: "opacity,transform" }, 1.0);
 
       gsap.to("[data-hero-copy]", {
-        y: -88,
+        y: -72,
         opacity: 0,
         ease: "none",
         scrollTrigger: { trigger: "#sec-hero", start: "top top", end: "bottom top", scrub: true },
       });
       gsap.to("[data-portrait]", {
-        scale: 1.07,
+        scale: 1.06,
         ease: "none",
         transformOrigin: "center bottom",
         scrollTrigger: { trigger: "#sec-hero", start: "top top", end: "bottom top", scrub: true },
@@ -158,21 +167,25 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
 
       gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
         const raw = el.dataset.count || "0";
-        const value = parseFloat(raw);
-        if (Number.isNaN(value)) {
+        const match = /^(\d+(?:\.\d+)?)(.*)$/.exec(raw.trim());
+        if (!match) {
           el.textContent = raw;
           return;
         }
-        const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+        const numStr = match[1];
+        const suffix = match[2] ?? "";
+        const value = parseFloat(numStr);
+        const decimals = numStr.includes(".") ? numStr.split(".")[1].length : 0;
         const counter = { v: 0 };
-        el.textContent = decimals ? counter.v.toFixed(decimals) : "0";
+        el.textContent = `${decimals ? counter.v.toFixed(decimals) : "0"}${suffix}`;
         gsap.to(counter, {
           v: value,
           duration: 1.35,
           ease: "power2.out",
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
           onUpdate: () => {
-            el.textContent = decimals ? counter.v.toFixed(decimals) : String(Math.round(counter.v));
+            const num = decimals ? counter.v.toFixed(decimals) : String(Math.round(counter.v));
+            el.textContent = `${num}${suffix}`;
           },
           onComplete: () => {
             el.textContent = raw;
@@ -190,6 +203,19 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
           ease: "power3.out",
           clearProps: "transform,opacity",
           scrollTrigger: { trigger: servicesEl, start: "top 80%", once: true },
+        });
+      }
+
+      const certsEl = root.current?.querySelector("[data-certs]");
+      if (certsEl) {
+        gsap.from(certsEl.querySelectorAll("[data-cert-card]"), {
+          y: 36,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: certsEl, start: "top 85%", once: true },
         });
       }
 
@@ -323,14 +349,14 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
 
       <div className="intro-loader fixed inset-0 z-[80] grid place-items-center bg-white" data-loader aria-hidden>
         <div data-loader-mark className="flex flex-col items-center">
-          <span className="font-mono text-4xl font-bold tracking-[0.28em] text-ink">GN</span>
+          <span className="font-mono text-4xl font-bold tracking-[0.28em] text-ink">{seo.brandMark}</span>
           <span data-loader-line className="mt-3 h-px w-12 origin-left bg-electric" />
         </div>
       </div>
 
       <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
         <nav className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/70 p-1.5 shadow-lg backdrop-blur-xl md:flex">
-          <a href="#sec-hero" data-nav="#sec-hero" className="rounded-full bg-ink px-4 py-2 font-mono text-xs font-bold text-white [&.is-active]:bg-electric">GN</a>
+          <a href="#sec-hero" data-nav="#sec-hero" className="rounded-full bg-ink px-4 py-2 font-mono text-xs font-bold text-white [&.is-active]:bg-electric">{seo.brandMark}</a>
           {NAV.map(([label, href]) => (
             <a key={href} href={href} data-nav={href} className="rounded-full px-4 py-2 text-sm font-semibold hover:bg-electric hover:text-white [&.is-active]:bg-electric [&.is-active]:text-white">{label}</a>
           ))}
@@ -353,31 +379,110 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
             <LoopVideo src={hero.backgroundVideoUrl} className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" />
           ) : null}
           <div className="grid-overlay absolute inset-0 z-[1] opacity-[0.06]" />
-          <div className="pointer-events-none absolute -right-40 top-0 z-[2] h-full w-full opacity-40 lg:-right-24 lg:w-3/4"><NeuralSphere /></div>
 
-          <div className={`${wrap} relative z-10 pt-24 lg:pointer-events-none lg:flex lg:min-h-[100svh] lg:items-center lg:pt-0`}>
-            <div data-hero-copy className="lg:pointer-events-auto lg:max-w-xl">
-              <span data-hero-fade className="pill">{hero.eyebrow}</span>
-              <h1 className="mt-6 text-[clamp(2.2rem,6vw,4.35rem)] font-extrabold leading-[1.02] tracking-tighter">
-                {hero.headlineWords.map((w, i) => (
-                  <span key={`${w}-${i}`} className="block overflow-hidden pb-2">
-                    <span data-hero-word className={`block ${i === hero.headlineWords.length - 1 ? "text-electric" : ""}`}>{w}</span>
+          <div className="relative z-10 mx-auto w-full max-w-[88rem] px-5 pt-24 sm:px-8 lg:pointer-events-none lg:flex lg:min-h-[100svh] lg:items-center lg:py-20">
+            <div data-hero-copy className="min-w-0 lg:pointer-events-auto lg:max-w-[30rem] xl:max-w-[38rem]">
+              <div data-hero-fade className="flex flex-wrap items-center gap-3">
+                <span className="inline-block rounded-full border border-electric/25 bg-electric/10 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-electric">
+                  {hero.eyebrow}
+                </span>
+                {hero.locationLabel ? (
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+                    {hero.locationLabel}
                   </span>
-                ))}
+                ) : null}
+              </div>
+
+              <h1 data-hero-fade className="mt-5 text-[clamp(2.2rem,4.5vw,3.75rem)] font-extrabold leading-[1.04] tracking-tight text-ink">
+                {hero.headlineWords.join(" ")}
               </h1>
-              <p data-hero-fade className="mt-4 max-w-md text-base text-slate-600 sm:text-lg">
+
+              {hero.headlineSubheading ? (
+                <h2 data-hero-fade className="mt-2 text-[clamp(1.35rem,2.6vw,2.1rem)] font-extrabold leading-[1.12] tracking-tight text-electric">
+                  {hero.headlineSubheading}
+                </h2>
+              ) : null}
+
+              {hero.subtitle ? (
+                <p data-hero-fade className="mt-4 text-sm font-bold text-ink sm:text-base">
+                  {hero.subtitle}
+                </p>
+              ) : null}
+
+              <p data-hero-fade className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 {hero.intro}
               </p>
+
+              {hero.skillChips.length > 0 ? (
+                <ul data-hero-fade className="mt-5 flex flex-wrap gap-2">
+                  {hero.skillChips.map((chip) => (
+                    <li
+                      key={chip}
+                      className="rounded-full border border-ink/10 bg-white/80 px-3.5 py-1 font-mono text-xs font-medium text-ink/80 shadow-sm transition hover:border-electric/35 hover:bg-electric/5 hover:text-electric"
+                    >
+                      {chip}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
               <div data-hero-fade className="mt-7 flex flex-wrap gap-3">
-                <a href={primaryHref} data-magnetic className="rounded-full bg-electric px-6 py-3 font-bold text-white shadow-xl shadow-electric/30">{hero.primaryButton.label}</a>
-                <a href={resumeHref} download data-magnetic className="rounded-full border border-ink/20 bg-white px-6 py-3 font-bold">Download résumé</a>
+                <a
+                  href={primaryHref}
+                  data-magnetic
+                  className="rounded-xl bg-electric px-6 py-3 text-sm font-bold text-white shadow-xl shadow-electric/30 transition hover:bg-electric/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                >
+                  {hero.primaryButton.label}
+                </a>
+                <a
+                  href={resumeHref}
+                  download
+                  target={resumeHref.startsWith("http") ? "_blank" : undefined}
+                  rel={resumeHref.startsWith("http") ? "noreferrer" : undefined}
+                  data-magnetic
+                  className="rounded-xl border border-ink/20 bg-white px-6 py-3 text-sm font-bold text-ink shadow-sm transition hover:border-ink/40 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                >
+                  {hero.resumeLabel}
+                </a>
+              </div>
+
+              <div data-hero-fade className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs font-semibold text-slate-500">
+                {githubHref ? (
+                  <a href={githubHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                    GitHub
+                  </a>
+                ) : null}
+                {linkedinHref ? (
+                  <a href={linkedinHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                    LinkedIn
+                  </a>
+                ) : null}
+                {emailHref ? (
+                  <a href={emailHref} className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                    Email
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>
 
-          <div data-portrait className="relative z-[5] mx-auto mt-auto w-full max-w-md pt-6 lg:absolute lg:bottom-0 lg:right-[3%] lg:mt-0 lg:w-[min(52vw,90svh)] lg:max-w-none lg:pt-0">
-            <div className="drop-shadow-[0_0_35px_rgba(34,211,238,.45)]">
-              <CursorMask monoSrc={hero.portraitMono.url} colorSrc={hero.portraitColor.url} />
+          <div
+            data-portrait
+            className="relative z-[5] mx-auto mt-auto w-full max-w-md pt-6 lg:absolute lg:bottom-0 lg:right-[2%] lg:mt-0 lg:w-[min(50vw,90svh)] lg:max-w-none lg:pt-0"
+          >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-6 z-0 bg-[radial-gradient(circle_at_52%_48%,rgba(56,189,248,0.26)_0%,rgba(0,85,255,0.1)_42%,transparent_72%)]"
+            />
+            <div className="pointer-events-none absolute -inset-8 z-[1] opacity-75">
+              <NeuralSphere />
+            </div>
+            <div className="relative z-10 drop-shadow-[0_0_35px_rgba(34,211,238,.45)]">
+              <CursorMask
+                monoSrc={hero.portraitMono.url}
+                colorSrc={hero.portraitColor.url}
+                className="aspect-square w-full [mask-image:linear-gradient(90deg,transparent,black_7%,black_93%,transparent)]"
+              />
             </div>
           </div>
         </section>
@@ -400,21 +505,44 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                 <span className="sheen" />
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="pill">{about.eyebrow}</span>
               <MaskHeading className={h2} text={about.heading} />
               {about.paragraphs.map((paragraph, i) => (
-                <p key={i} data-reveal className={`${i === 0 ? "mt-5" : "mt-4"} text-slate-600`}>
+                <p key={i} data-reveal className={`${i === 0 ? "mt-5" : "mt-4"} whitespace-pre-line text-slate-600`}>
                   {paragraph}
                 </p>
               ))}
-              <dl className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {about.metrics.map((m) => (
-                  <div key={m.label} className="flex flex-col-reverse rounded-2xl border border-ink/10 p-4">
-                    <dt className="font-mono text-[11px] uppercase text-slate-500">{m.label}</dt>
-                    <dd data-count={m.value} className="text-3xl font-extrabold tabular-nums text-electric">{m.value}</dd>
-                  </div>
-                ))}
+              <dl className="mt-9 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+                {about.metrics.map((m) => {
+                  const { primary, secondary } = splitMetricValue(m.value);
+                  return (
+                    <div
+                      key={m.label}
+                      className="group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-ink/10 bg-gradient-to-br from-white to-slate-50/90 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-electric/30 hover:shadow-lg hover:shadow-electric/10"
+                    >
+                      <div>
+                        <span className="mb-3 block h-0.5 w-7 rounded-full bg-electric/70 transition-all duration-200 group-hover:w-12 group-hover:bg-electric" />
+                        <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                          <span
+                            data-count={primary}
+                            className="break-words text-[clamp(1.75rem,2.8vw,2.45rem)] font-extrabold leading-none tracking-tight tabular-nums text-electric"
+                          >
+                            {primary}
+                          </span>
+                          {secondary ? (
+                            <span className="break-words text-base font-extrabold leading-none text-ink/80 sm:text-lg">
+                              {secondary}
+                            </span>
+                          ) : null}
+                        </dd>
+                      </div>
+                      <dt className="mt-3 break-words font-mono text-[11px] font-semibold uppercase leading-snug tracking-wider text-slate-500">
+                        {m.label}
+                      </dt>
+                    </div>
+                  );
+                })}
               </dl>
             </div>
           </div>
@@ -512,7 +640,7 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                 <div className="absolute left-1/2 top-1/2 -ml-16 -mt-16 h-32 w-32 [perspective:700px]">
                   <div className="cube relative h-full w-full">
                     {["rotateY(0deg)", "rotateY(90deg)", "rotateY(180deg)", "rotateY(270deg)", "rotateX(90deg)", "rotateX(-90deg)"].map((r) => (
-                      <span key={r} className="font-mono text-3xl font-bold text-electric" style={{ transform: `${r} translateZ(64px)` }}>AI</span>
+                      <span key={r} className="font-mono text-3xl font-bold text-electric" style={{ transform: `${r} translateZ(64px)` }}>{skills.cubeLabel}</span>
                     ))}
                   </div>
                 </div>
@@ -557,8 +685,8 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
             <div data-reveal className="mt-20 grid gap-10 md:grid-cols-2">
               <div>
                 <h3 className="text-2xl font-extrabold">Education</h3>
-                {visibleEducation.map((edu, idx) => (
-                  <div key={edu.id} className={idx === 0 ? "mt-4" : "mt-4"}>
+                {visibleEducation.map((edu) => (
+                  <div key={edu.id} className="mt-4">
                     <p className="font-bold">{edu.degree}</p>
                     <p className="text-sm text-slate-600">
                       {[edu.institution, edu.period, edu.detail].filter(Boolean).join(" · ")}
@@ -566,12 +694,11 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                   </div>
                 ))}
               </div>
-              <div>
-                <h3 className="text-2xl font-extrabold">Certifications</h3>
-                <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
-                  {visibleCertifications.map((c) => (<li key={c.id}>{c.title}</li>))}
-                </ul>
-              </div>
+            </div>
+
+            <div className="mt-16">
+              <h3 className="text-2xl font-extrabold">Certifications</h3>
+              <CertificateGallery items={visibleCertifications} />
             </div>
           </div>
         </section>
@@ -616,7 +743,7 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
           </div>
           <ContactForm />
           <div className="mt-16 grid gap-8 border-t border-white/10 pt-10 text-sm text-white/60 sm:grid-cols-2 lg:grid-cols-4">
-            <p>Gathpa Narsimulu, AI Engineer based in {contact.location}.</p>
+            <p>{contact.footerBio || `Gathpa Narsimulu, AI Engineer based in ${contact.location}.`}</p>
             <ul className="space-y-1">{NAV.map(([l, h]) => (<li key={h}><a href={h} className="hover:text-white">{l}</a></li>))}</ul>
             <ul className="space-y-1">
               {githubHref ? <li><a href={githubHref} target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a></li> : null}
@@ -630,7 +757,7 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
               {emailHref ? <li><a href={emailHref} className="break-all hover:text-white">{contact.email}</a></li> : null}
               {phoneHref ? <li><span className="text-white/80">{phoneHref}</span></li> : null}
             </ul>
-            <p>© 2026 Gathpa Narsimulu</p>
+            <p>{contact.copyrightText}</p>
           </div>
         </div>
       </footer>

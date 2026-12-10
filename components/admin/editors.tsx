@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   AboutContent,
   CertificationsContent,
@@ -32,16 +32,22 @@ export function HeroEditor({
   onChange,
   onMediaAdded,
   onMediaRemoved,
+  onResumeSaved,
   onError,
+  onSuccess,
 }: {
   value: HeroContent;
   onChange: (next: HeroContent) => void;
   onMediaAdded: (asset: MediaRecord) => void;
   onMediaRemoved: (publicId: string) => void;
+  onResumeSaved: (url: string) => void;
   onError: (msg: string) => void;
+  onSuccess: (msg: string) => void;
 }) {
   const joined = value.headlineWords.join(" ");
   const [nameInput, setNameInput] = useState(joined);
+  const resumeInputRef = useRef<HTMLInputElement>(null);
+  const [resumeBusy, setResumeBusy] = useState(false);
 
   useEffect(() => {
     const normalized = nameInput.trim().replace(/\s+/g, " ");
@@ -51,17 +57,169 @@ export function HeroEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined]);
 
+  const uploadResume = async (file: File) => {
+    if (file.type !== "application/pdf") {
+      onError("Only PDF files are allowed for the résumé.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onError("Résumé PDF must be 5 MB or smaller.");
+      return;
+    }
+    setResumeBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/resume", { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        url?: string;
+        filename?: string;
+      };
+      if (!res.ok || !data.url) {
+        onError(data.error || "Résumé upload failed.");
+        return;
+      }
+      onResumeSaved(data.url);
+      onSuccess(`Uploaded ${data.filename || "résumé.pdf"} and updated live site.`);
+    } catch {
+      onError("Network error uploading résumé.");
+    } finally {
+      setResumeBusy(false);
+    }
+  };
+
+  const resetResume = async () => {
+    setResumeBusy(true);
+    try {
+      const res = await fetch("/api/admin/resume", { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; url?: string };
+      if (!res.ok || !data.url) {
+        onError(data.error || "Failed to reset résumé.");
+        return;
+      }
+      onResumeSaved(data.url);
+      onSuccess("Restored default résumé PDF.");
+    } catch {
+      onError("Network error resetting résumé.");
+    } finally {
+      setResumeBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Eyebrow pill">
+        <Field label="Eyebrow badge">
           <input
             className={inputCls}
             value={value.eyebrow}
             onChange={(e) => onChange({ ...value, eyebrow: e.target.value })}
           />
         </Field>
-        <Field label="Résumé URL" hint="Path in /public or full https:// link">
+        <Field label="Location label">
+          <input
+            className={inputCls}
+            value={value.locationLabel}
+            onChange={(e) => onChange({ ...value, locationLabel: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Your Name / Headline (H1)">
+          <input
+            className={inputCls}
+            value={nameInput}
+            placeholder="Hi, I'm G. Narsimulu."
+            onChange={(e) => {
+              const raw = e.target.value;
+              setNameInput(raw);
+              const trimmed = raw.trim();
+              onChange({ ...value, headlineWords: trimmed ? [trimmed] : [""] });
+            }}
+          />
+        </Field>
+        <Field label="Accent Headline (H2)">
+          <input
+            className={inputCls}
+            value={value.headlineSubheading}
+            placeholder="I Build Intelligent AI Applications."
+            onChange={(e) => onChange({ ...value, headlineSubheading: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Subtitle">
+          <input
+            className={inputCls}
+            value={value.subtitle}
+            onChange={(e) => onChange({ ...value, subtitle: e.target.value })}
+          />
+        </Field>
+        <Field label="Résumé Button Label">
+          <input
+            className={inputCls}
+            value={value.resumeLabel}
+            onChange={(e) => onChange({ ...value, resumeLabel: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <div className={cardCls + " space-y-3"}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Résumé PDF Upload
+            </span>
+            <span className="text-xs text-slate-500">
+              Upload a new PDF (max 5 MB) to replace the downloadable résumé immediately.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={resumeInputRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadResume(file);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={resumeBusy}
+              onClick={() => resumeInputRef.current?.click()}
+              className="rounded-full bg-ink px-4 py-1.5 text-xs font-bold text-white hover:bg-electric disabled:opacity-50"
+            >
+              {resumeBusy ? "Uploading..." : "Upload Résumé PDF"}
+            </button>
+            {value.resumeUrl.startsWith("/api/resume") ? (
+              <button
+                type="button"
+                disabled={resumeBusy}
+                onClick={() => void resetResume()}
+                className="rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                Restore default PDF
+              </button>
+            ) : null}
+            {value.resumeUrl ? (
+              <a
+                href={value.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-electric/30 px-3.5 py-1.5 text-xs font-bold text-electric hover:bg-electric/5"
+              >
+                Test download ↗
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <Field label="Résumé URL" hint="Auto-updated when you upload a PDF, or paste an external https:// link">
           <input
             className={inputCls}
             value={value.resumeUrl}
@@ -70,20 +228,11 @@ export function HeroEditor({
         </Field>
       </div>
 
-      <Field
-        label="Your Name (Hero Headline — last word is accented)"
-        hint="Separate words with spaces; the last word highlights in electric blue."
-      >
+      <Field label="Skill chips (comma-separated)" hint="Example: Python, Generative AI, LLMs & RAG, LangChain, FastAPI">
         <input
           className={inputCls}
-          value={nameInput}
-          placeholder="Gathpa Narsimulu"
-          onChange={(e) => {
-            const raw = e.target.value;
-            setNameInput(raw);
-            const words = raw.trim().split(/\s+/).filter(Boolean);
-            onChange({ ...value, headlineWords: words.length ? words : [""] });
-          }}
+          value={value.skillChips.join(", ")}
+          onChange={(e) => onChange({ ...value, skillChips: splitCsv(e.target.value) })}
         />
       </Field>
 
@@ -551,7 +700,7 @@ export function SkillsEditor({
 }) {
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Eyebrow pill">
           <input
             className={inputCls}
@@ -564,6 +713,13 @@ export function SkillsEditor({
             className={inputCls}
             value={value.heading}
             onChange={(e) => onChange({ ...value, heading: e.target.value })}
+          />
+        </Field>
+        <Field label="3D Cube label">
+          <input
+            className={inputCls}
+            value={value.cubeLabel}
+            onChange={(e) => onChange({ ...value, cubeLabel: e.target.value })}
           />
         </Field>
       </div>
@@ -1047,7 +1203,11 @@ export function CredentialsEditor({
                     ...certifications.items,
                     {
                       id: `cert-${Date.now()}`,
-                      title: "New Certification · Provider · Date",
+                      title: "New Certification",
+                      issuer: "Provider",
+                      date: "2026",
+                      file: "/certificates/new-certificate.pdf",
+                      credentialUrl: "",
                       order: certifications.items.length,
                       visible: true,
                     },
@@ -1081,42 +1241,101 @@ export function CredentialsEditor({
           items={certifications.items}
           onReorder={(items) => onCertificationsChange({ items })}
           renderItem={(cert, idx, controls) => (
-            <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white p-3.5 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-2">
-                {controls}
+            <div className="space-y-3 rounded-2xl border border-ink/10 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {controls}
+                  <span className="font-bold text-ink">{cert.title || "Untitled"}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Toggle
+                    label={cert.visible ? "Visible" : "Hidden"}
+                    checked={cert.visible}
+                    onChange={(visible) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, visible };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onCertificationsChange({
+                        items: certifications.items
+                          .filter((_, i) => i !== idx)
+                          .map((item, o) => ({ ...item, order: o })),
+                      })
+                    }
+                    className="rounded-full border border-red-200 px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-              <input
-                className={`${inputCls} flex-1`}
-                value={cert.title}
-                onChange={(e) => {
-                  const next = certifications.items.slice();
-                  next[idx] = { ...cert, title: e.target.value };
-                  onCertificationsChange({ items: next });
-                }}
-              />
-              <div className="flex items-center gap-3">
-                <Toggle
-                  label={cert.visible ? "Visible" : "Hidden"}
-                  checked={cert.visible}
-                  onChange={(visible) => {
-                    const next = certifications.items.slice();
-                    next[idx] = { ...cert, visible };
-                    onCertificationsChange({ items: next });
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    onCertificationsChange({
-                      items: certifications.items
-                        .filter((_, i) => i !== idx)
-                        .map((item, o) => ({ ...item, order: o })),
-                    })
-                  }
-                  className="rounded-full border border-red-200 px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-50"
-                >
-                  Delete
-                </button>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Title">
+                  <input
+                    className={inputCls}
+                    value={cert.title}
+                    onChange={(e) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, title: e.target.value };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                </Field>
+                <Field label="Issuer">
+                  <input
+                    className={inputCls}
+                    value={cert.issuer}
+                    placeholder="AWS / Anthropic"
+                    onChange={(e) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, issuer: e.target.value };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                </Field>
+                <Field label="Date">
+                  <input
+                    className={inputCls}
+                    value={cert.date}
+                    placeholder="Nov 2026"
+                    onChange={(e) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, date: e.target.value };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                </Field>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Certificate file path or URL" hint="/certificates/name.pdf (.jpg / .png) or https://...">
+                  <input
+                    className={inputCls}
+                    value={cert.file}
+                    placeholder="/certificates/aws-prompt-engineering.pdf"
+                    onChange={(e) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, file: e.target.value };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                </Field>
+                <Field label="Credential verify URL (optional)">
+                  <input
+                    className={inputCls}
+                    value={cert.credentialUrl}
+                    placeholder="https://..."
+                    onChange={(e) => {
+                      const next = certifications.items.slice();
+                      next[idx] = { ...cert, credentialUrl: e.target.value };
+                      onCertificationsChange({ items: next });
+                    }}
+                  />
+                </Field>
               </div>
             </div>
           )}
@@ -1142,6 +1361,23 @@ export function ContactEditor({
           onChange={(e) => onChange({ ...value, ctaHeading: e.target.value })}
         />
       </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Footer Bio Line">
+          <input
+            className={inputCls}
+            value={value.footerBio}
+            onChange={(e) => onChange({ ...value, footerBio: e.target.value })}
+          />
+        </Field>
+        <Field label="Copyright Text">
+          <input
+            className={inputCls}
+            value={value.copyrightText}
+            onChange={(e) => onChange({ ...value, copyrightText: e.target.value })}
+          />
+        </Field>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={cardCls + " space-y-3"}>
@@ -1288,13 +1524,22 @@ export function SeoEditor({
 }) {
   return (
     <div className="space-y-6">
-      <Field label="Site Title">
-        <input
-          className={inputCls}
-          value={value.title}
-          onChange={(e) => onChange({ ...value, title: e.target.value })}
-        />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+        <Field label="Brand Mark">
+          <input
+            className={inputCls}
+            value={value.brandMark}
+            onChange={(e) => onChange({ ...value, brandMark: e.target.value })}
+          />
+        </Field>
+        <Field label="Site Title">
+          <input
+            className={inputCls}
+            value={value.title}
+            onChange={(e) => onChange({ ...value, title: e.target.value })}
+          />
+        </Field>
+      </div>
       <Field label="Meta Description">
         <textarea
           rows={3}

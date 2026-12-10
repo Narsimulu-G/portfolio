@@ -348,7 +348,12 @@ export default function AdminDashboard({
                   onChange={(hero) => setDraft((prev) => ({ ...prev, hero }))}
                   onMediaAdded={addMediaRecord}
                   onMediaRemoved={removeMediaRecord}
+                  onResumeSaved={(resumeUrl) => {
+                    setDraft((prev) => ({ ...prev, hero: { ...prev.hero, resumeUrl } }));
+                    setSaved((prev) => ({ ...prev, hero: { ...prev.hero, resumeUrl } }));
+                  }}
                   onError={(msg) => pushToast("error", msg)}
+                  onSuccess={(msg) => pushToast("success", msg)}
                 />
               ) : null}
 
