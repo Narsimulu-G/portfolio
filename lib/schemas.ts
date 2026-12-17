@@ -90,6 +90,8 @@ export const heroSchema = z.object({
   portraitColor: mediaAssetSchema,
   portraitMono: mediaAssetSchema,
   backgroundVideoUrl: optionalAssetUrlSchema.default(""),
+  showLinksRow: z.boolean().default(true),
+  showPhoneInHero: z.boolean().default(false),
 });
 
 export const metricSchema = z.object({
@@ -206,7 +208,12 @@ export const contactSchema = z.object({
   ctaHeading: cleanString(1, 160).default("Let's build something intelligent."),
   footerBio: cleanString(0, 240).default("Gathpa Narsimulu, AI Engineer based in Hyderabad, India."),
   copyrightText: cleanString(0, 120).default("© 2026 Gathpa Narsimulu"),
-  email: z.string().transform(cleanText).pipe(z.string().email().max(150)),
+  email: z
+    .string()
+    .transform(cleanText)
+    .refine((v) => v === "" || z.string().email().max(150).safeParse(v).success, {
+      message: "Must be a valid email address",
+    }),
   phone: cleanString(0, 40).default(""),
   location: cleanString(1, 120),
   github: optionalHttpUrlSchema.default(""),
@@ -284,7 +291,12 @@ export interface PortfolioContent {
 
 export const contactMessageInputSchema = z.object({
   name: cleanString(1, 100),
-  email: z.string().transform(cleanText).pipe(z.string().email().max(150)),
+  email: z
+    .string()
+    .transform(cleanText)
+    .refine((v) => v === "" || z.string().email().max(150).safeParse(v).success, {
+      message: "Must be a valid email address",
+    }),
   message: cleanString(5, 2000),
   website: z.string().max(200).optional().default(""), // honeypot field
 });
@@ -303,3 +315,17 @@ export interface ContactMessageRecord {
 export const loginInputSchema = z.object({
   password: z.string().min(1, "Password is required").max(200),
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required").max(200),
+    newPassword: z
+      .string()
+      .min(8, "New password must be at least 8 characters")
+      .max(200),
+    confirmPassword: z.string().min(1, "Please confirm your new password").max(200),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New password and confirmation do not match",
+    path: ["confirmPassword"],
+  });

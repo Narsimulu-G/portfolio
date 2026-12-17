@@ -228,48 +228,29 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
         timeline.fromTo(
           steps,
           { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, stagger: 0.18, duration: 0.3, ease: "power2.out", clearProps: "transform,opacity" },
+          { opacity: 1, y: 0, stagger: 0.14, duration: 0.3, ease: "power2.out", clearProps: "transform,opacity" },
           0.06,
         );
       };
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const pin = root.current?.querySelector<HTMLElement>("[data-showcase]");
-        const track = root.current?.querySelector<HTMLElement>("[data-track]");
-        const frame = track?.parentElement;
-        if (!pin || !track || !frame) return;
-        const distance = () => Math.max(track.scrollWidth - frame.clientWidth, 0);
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: pin,
-            pin: true,
-            scrub: true,
-            start: "top top",
-            end: () => `+=${Math.max(distance(), 1)}`,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        });
-        track.querySelectorAll("[data-project]").forEach((card, i) => {
-          if (i === 0 || distance() === 0) {
-            flow(card, { trigger: pin, start: "top 72%", once: true });
-          } else {
-            flow(card, {
-              containerAnimation: tween,
-              start: i === 1 ? "left 48%" : "left 70%",
-              once: true,
-            });
-          }
-        });
-      });
-      mm.add("(max-width: 767px)", () => {
-        root.current?.querySelectorAll("[data-project]").forEach((card) => {
-          flow(card, { start: "top 82%", once: true });
-        });
-      });
+      const projectTrack = root.current?.querySelector("[data-track]");
+      if (projectTrack) {
+        const cards = projectTrack.querySelectorAll("[data-project]");
+        if (cards.length) {
+          gsap.from(cards, {
+            y: 36,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.09,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: projectTrack, start: "top 84%", once: true },
+          });
+          cards.forEach((card) => {
+            flow(card, { start: "top 86%", once: true });
+          });
+        }
+      }
     },
     { scope: root },
   );
@@ -446,23 +427,46 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                 </a>
               </div>
 
-              <div data-hero-fade className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs font-semibold text-slate-500">
-                {githubHref ? (
-                  <a href={githubHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
-                    GitHub
-                  </a>
-                ) : null}
-                {linkedinHref ? (
-                  <a href={linkedinHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
-                    LinkedIn
-                  </a>
-                ) : null}
-                {emailHref ? (
-                  <a href={emailHref} className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
-                    Email
-                  </a>
-                ) : null}
-              </div>
+              {hero.showLinksRow !== false ? (
+                <div data-hero-fade className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs font-semibold text-slate-500">
+                  {githubHref ? (
+                    <a href={githubHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                      GitHub
+                    </a>
+                  ) : null}
+                  {linkedinHref ? (
+                    <a href={linkedinHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                      LinkedIn
+                    </a>
+                  ) : null}
+                  {instagramHref ? (
+                    <a href={instagramHref} target="_blank" rel="noreferrer" className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                      Instagram
+                    </a>
+                  ) : null}
+                  {emailHref ? (
+                    <a href={emailHref} className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric">
+                      Email
+                    </a>
+                  ) : null}
+                  {contact.extraLinks.map((lnk, idx) => {
+                    const href = sanitizeHref(lnk.url, "");
+                    if (!href) return null;
+                    return (
+                      <a
+                        key={`${lnk.label}-${idx}`}
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="transition hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                      >
+                        {lnk.label}
+                      </a>
+                    );
+                  })}
+                  {hero.showPhoneInHero && phoneHref ? <span className="text-slate-600">{phoneHref}</span> : null}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -548,28 +552,44 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
           </div>
         </section>
 
-        <section id="sec-showcase" className="bg-slate-50">
-          <div data-showcase className="bg-slate-50 py-24 md:flex md:h-[100svh] md:flex-col md:justify-center md:py-8 md:pt-20">
-            <div className={wrap}>
-              <span className="pill">{projects.eyebrow}</span>
-              <MaskHeading className={h2} text={projects.heading} />
-            </div>
-            <div className="mt-8 overflow-hidden lg:mt-10">
-              <div data-track className="project-track flex flex-col gap-6 px-5 sm:px-8">
-                {visibleProjects.map((p) => {
-                  const liveHref = p.liveUrl ? sanitizeHref(p.liveUrl, "") : "";
-                  const githubHref = p.githubUrl ? sanitizeHref(p.githubUrl, "") : "";
-                  const liveExternal = liveHref.startsWith("http://") || liveHref.startsWith("https://");
-                  const githubExternal = githubHref.startsWith("http://") || githubHref.startsWith("https://");
-                  return (
-                    <div key={p.id} data-project className="w-full shrink-0 md:w-[28rem] lg:w-[32rem]">
-                      <article onPointerMove={tilt} onPointerLeave={untilt} className="tilt relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white hover:shadow-2xl">
+        <section id="sec-showcase" className="bg-slate-50 py-24">
+          <div className={wrap}>
+            <span className="pill">{projects.eyebrow}</span>
+            <MaskHeading className={h2} text={projects.heading} />
+            <div data-track className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {visibleProjects.map((p) => {
+                const liveHref = p.liveUrl ? sanitizeHref(p.liveUrl, "") : "";
+                const githubHref = p.githubUrl ? sanitizeHref(p.githubUrl, "") : "";
+                const primaryCardHref = liveHref || githubHref;
+                const primaryCardExternal =
+                  primaryCardHref.startsWith("http://") || primaryCardHref.startsWith("https://");
+                const liveExternal = liveHref.startsWith("http://") || liveHref.startsWith("https://");
+                const githubExternal = githubHref.startsWith("http://") || githubHref.startsWith("https://");
+                return (
+                  <div key={p.id} data-project className="flex min-w-0">
+                    <article onPointerMove={tilt} onPointerLeave={untilt} className="tilt relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white hover:shadow-2xl">
                         {p.image?.url ? (
-                          <div className="relative h-36 w-full overflow-hidden border-b border-ink/10 bg-slate-100">
-                            <img src={p.image.url} alt={p.name} className="h-full w-full object-cover" />
-                          </div>
+                          primaryCardHref ? (
+                            <a
+                              href={primaryCardHref}
+                              target={primaryCardExternal ? "_blank" : undefined}
+                              rel={primaryCardExternal ? "noreferrer" : undefined}
+                              aria-label={`View ${p.name}`}
+                              className="group relative z-10 block h-32 w-full shrink-0 overflow-hidden border-b border-ink/10 bg-slate-100"
+                            >
+                              <img
+                                src={p.image.url}
+                                alt={p.name}
+                                className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                              />
+                            </a>
+                          ) : (
+                            <div className="relative h-32 w-full shrink-0 overflow-hidden border-b border-ink/10 bg-slate-100">
+                              <img src={p.image.url} alt={p.name} className="h-full w-full object-cover" />
+                            </div>
+                          )
                         ) : null}
-                        <div className="relative bg-ink px-4 py-8 sm:px-6">
+                        <div className="relative shrink-0 bg-ink px-4 py-5 sm:px-6">
                           <div className="grid-overlay absolute inset-0 invert opacity-[0.08]" />
                           <div className="pointer-events-none absolute left-[8%] right-[8%] top-1/2 h-px -translate-y-1/2" aria-hidden>
                             <div data-flow-line className="h-full origin-left bg-cyan-300" />
@@ -583,22 +603,35 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                             ))}
                           </div>
                         </div>
-                        <div className="flex flex-1 flex-col p-6">
+                        <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-6">
                           <p className="font-mono text-xs font-bold uppercase text-electric">{p.tag}</p>
-                          <h3 className="mt-2 text-xl font-extrabold">{p.name}</h3>
-                          <p className="mt-3 flex-1 text-sm text-slate-600">{p.description}</p>
-                          <p className="mt-4 font-mono text-[11px] text-slate-500">{p.techTags.join(" · ")}</p>
+                          <h3 className="mt-1.5 text-xl font-extrabold text-ink">
+                            {primaryCardHref ? (
+                              <a
+                                href={primaryCardHref}
+                                target={primaryCardExternal ? "_blank" : undefined}
+                                rel={primaryCardExternal ? "noreferrer" : undefined}
+                                className="transition hover:text-electric focus:outline-none focus-visible:underline"
+                              >
+                                {p.name}
+                              </a>
+                            ) : (
+                              p.name
+                            )}
+                          </h3>
+                          <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600">{p.description}</p>
+                          <p className="mt-3 font-mono text-[11px] text-slate-500">{p.techTags.join(" · ")}</p>
                           {(liveHref || githubHref) ? (
-                            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                            <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-ink/10 pt-4">
                               {liveHref ? (
                                 <a
                                   href={liveHref}
                                   target={liveExternal ? "_blank" : undefined}
                                   rel={liveExternal ? "noreferrer" : undefined}
                                   data-magnetic
-                                  className="rounded-full bg-electric px-5 py-2 text-sm font-bold text-white hover:bg-electric/90"
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-electric px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-electric/90 sm:px-5 sm:text-sm"
                                 >
-                                  Project link →
+                                  Live Demo ↗
                                 </a>
                               ) : null}
                               {githubHref ? (
@@ -607,7 +640,7 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                                   target={githubExternal ? "_blank" : undefined}
                                   rel={githubExternal ? "noreferrer" : undefined}
                                   data-magnetic
-                                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold ${
+                                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition sm:px-5 sm:text-sm ${
                                     liveHref
                                       ? "border border-ink/20 bg-white text-ink hover:bg-ink hover:text-white"
                                       : "bg-ink text-white hover:bg-electric"
@@ -621,11 +654,10 @@ export default function GlassHero({ content = DEFAULT_CONTENT }: { content?: Por
                           ) : null}
                         </div>
                         <span className="sheen" />
-                      </article>
-                    </div>
-                  );
-                })}
-              </div>
+                    </article>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

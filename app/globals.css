@@ -28,23 +28,13 @@ section[id] { scroll-margin-top: 5rem; }
 .cube { transform-style: preserve-3d; animation: spin3d 16s linear infinite; }
 .cube > span { backface-visibility: hidden; position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(0,85,255,.5); background: rgba(0,85,255,.07); }
 
-.tilt { transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .25s; }
+.tilt { transition: transform .25s ease-out, box-shadow .25s; }
 .tilt .sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 55%); }
 .tilt:hover .sheen { opacity: 1; }
 
 .intro-loader [data-loader-mark] { opacity: 0; }
 .intro-loader [data-loader-line] { transform: scaleX(0); }
-
-@media (min-width: 768px) {
-  #sec-showcase { scroll-margin-top: 0; }
-  .project-track {
-    width: max-content;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    padding: 0 max(10vw, calc(50vw - 16rem)) 0 max(2rem, calc((100% - 72rem) / 2 + 2rem));
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .line-up, .float, .cube { animation: none; }

@@ -74,6 +74,9 @@ export default function AdminDashboard({
 
   const isTabDirty = (currentTab: TabId): boolean => {
     if (currentTab === "media" || currentTab === "inbox") return false;
+    if (currentTab === "hero") {
+      return isSectionDirty("hero") || isSectionDirty("contact");
+    }
     if (currentTab === "credentials") {
       return isSectionDirty("education") || isSectionDirty("certifications");
     }
@@ -107,7 +110,13 @@ export default function AdminDashboard({
 
   const discardAndSwitch = () => {
     if (!pendingTab) return;
-    if (tab === "credentials") {
+    if (tab === "hero") {
+      setDraft((prev) => ({
+        ...prev,
+        hero: saved.hero,
+        contact: saved.contact,
+      }));
+    } else if (tab === "credentials") {
       setDraft((prev) => ({
         ...prev,
         education: saved.education,
@@ -130,6 +139,20 @@ export default function AdminDashboard({
       return;
     }
 
+    // When saving from Hero tab, also persist contact changes (phone/links edited there)
+    const alsoSaveContact = section === "hero" && isSectionDirty("contact");
+    let parsedContact: PortfolioContent["contact"] | null = null;
+    if (alsoSaveContact) {
+      const contactCheck = SECTION_SCHEMAS.contact.safeParse(draft.contact);
+      if (!contactCheck.success) {
+        const firstIssue = contactCheck.error.issues[0];
+        const path = firstIssue?.path.length ? `${firstIssue.path.join(".")}: ` : "";
+        pushToast("error", `${path}${firstIssue?.message ?? "Please check Contact link fields."}`);
+        return;
+      }
+      parsedContact = contactCheck.data;
+    }
+
     setSaving(true);
     try {
       const res = await fetch(`/api/admin/content/${section}`, {
@@ -145,8 +168,37 @@ export default function AdminDashboard({
         pushToast("error", json.error || "Failed to save changes.");
         return;
       }
-      setSaved((prev) => ({ ...prev, [section]: json.data }));
-      setDraft((prev) => ({ ...prev, [section]: json.data }));
+
+      let savedContactData: PortfolioContent["contact"] | null = null;
+      if (alsoSaveContact && parsedContact) {
+        const cRes = await fetch("/api/admin/content/contact", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsedContact),
+        });
+        const cJson = (await cRes.json().catch(() => ({}))) as {
+          error?: string;
+          data?: PortfolioContent["contact"];
+        };
+        if (!cRes.ok || !cJson.data) {
+          setSaved((prev) => ({ ...prev, [section]: json.data }));
+          setDraft((prev) => ({ ...prev, [section]: json.data }));
+          pushToast("error", cJson.error || "Hero saved, but Contact links failed to save.");
+          return;
+        }
+        savedContactData = cJson.data;
+      }
+
+      setSaved((prev) => ({
+        ...prev,
+        [section]: json.data,
+        ...(savedContactData ? { contact: savedContactData } : {}),
+      }));
+      setDraft((prev) => ({
+        ...prev,
+        [section]: json.data,
+        ...(savedContactData ? { contact: savedContactData } : {}),
+      }));
       pushToast("success", "Saved and revalidated live site.");
     } catch {
       pushToast("error", "Network error while saving.");
@@ -346,6 +398,8 @@ export default function AdminDashboard({
                 <HeroEditor
                   value={draft.hero}
                   onChange={(hero) => setDraft((prev) => ({ ...prev, hero }))}
+                  contact={draft.contact}
+                  onContactChange={(contact) => setDraft((prev) => ({ ...prev, contact }))}
                   onMediaAdded={addMediaRecord}
                   onMediaRemoved={removeMediaRecord}
                   onResumeSaved={(resumeUrl) => {
@@ -403,6 +457,9 @@ export default function AdminDashboard({
                   onResetEducation={() => setResetSection("education")}
                   onSaveCertifications={() => void saveSection("certifications")}
                   onResetCertifications={() => setResetSection("certifications")}
+                  onMediaAdded={addMediaRecord}
+                  onError={(msg) => pushToast("error", msg)}
+                  onSuccess={(msg) => pushToast("success", msg)}
                   saving={saving}
                   eduDirty={isSectionDirty("education")}
                   certDirty={isSectionDirty("certifications")}
@@ -423,6 +480,7 @@ export default function AdminDashboard({
                   onMediaAdded={addMediaRecord}
                   onMediaRemoved={removeMediaRecord}
                   onError={(msg) => pushToast("error", msg)}
+                  onSuccess={(msg) => pushToast("success", msg)}
                 />
               ) : null}
 

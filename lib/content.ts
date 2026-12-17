@@ -168,5 +168,6 @@ export async function resetSectionToDefault<K extends SectionKey>(
 
 export function revalidateContentCache(): void {
   revalidateTag(CONTENT_CACHE_TAG, { expire: 0 });
+  revalidatePath("/", "layout");
   revalidatePath("/");
 }

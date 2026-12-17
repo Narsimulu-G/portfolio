@@ -1,18 +1,19 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
-import type {
-  AboutContent,
-  CertificationsContent,
-  ContactContent,
-  EducationContent,
-  HeroContent,
-  MediaLibraryContent,
-  MediaRecord,
-  ProjectsContent,
-  ServicesContent,
-  SkillsContent,
-  SeoContent,
+import {
+  changePasswordSchema,
+  type AboutContent,
+  type CertificationsContent,
+  type ContactContent,
+  type EducationContent,
+  type HeroContent,
+  type MediaLibraryContent,
+  type MediaRecord,
+  type ProjectsContent,
+  type ServicesContent,
+  type SkillsContent,
+  type SeoContent,
 } from "@/lib/schemas";
 import MediaUploader from "./MediaUploader";
 import SortableList from "./SortableList";
@@ -30,6 +31,8 @@ function splitCsv(raw: string): string[] {
 export function HeroEditor({
   value,
   onChange,
+  contact,
+  onContactChange,
   onMediaAdded,
   onMediaRemoved,
   onResumeSaved,
@@ -38,6 +41,8 @@ export function HeroEditor({
 }: {
   value: HeroContent;
   onChange: (next: HeroContent) => void;
+  contact: ContactContent;
+  onContactChange: (next: ContactContent) => void;
   onMediaAdded: (asset: MediaRecord) => void;
   onMediaRemoved: (publicId: string) => void;
   onResumeSaved: (url: string) => void;
@@ -301,6 +306,37 @@ export function HeroEditor({
           onUploaded={onMediaAdded}
           onDeleted={onMediaRemoved}
           onError={onError}
+        />
+      </div>
+
+      <div className={cardCls + " space-y-4"}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-3">
+          <div>
+            <h3 className="text-sm font-extrabold text-ink">
+              Hero Bottom Links &amp; Mobile Number
+            </h3>
+            <p className="text-xs text-slate-500">
+              Control GitHub, LinkedIn, Instagram, Email, Mobile Number, and Extra Links shown at the bottom of the Hero section (synced with Contact).
+            </p>
+          </div>
+          <Toggle
+            label="Show links row in Hero"
+            checked={value.showLinksRow !== false}
+            onChange={(showLinksRow) => onChange({ ...value, showLinksRow })}
+          />
+        </div>
+
+        <ContactLinksFields
+          value={contact}
+          onChange={onContactChange}
+          heroPhoneToggle={{
+            checked: Boolean(value.showPhoneInHero),
+            onChange: (showPhoneInHero) =>
+              onChange({
+                ...value,
+                showPhoneInHero,
+              }),
+          }}
         />
       </div>
     </div>
@@ -644,11 +680,11 @@ export function ProjectsEditor({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Project link (optional)" hint="Live demo or deployed URL">
+                <Field label="Live Demo URL (optional)" hint="Deployed app / live demo URL">
                   <input
                     className={inputCls}
                     value={proj.liveUrl}
-                    placeholder="https://your-demo.vercel.app"
+                    placeholder="https://your-demo.streamlit.app"
                     onChange={(e) => {
                       const next = value.items.slice();
                       next[idx] = { ...proj, liveUrl: e.target.value };
@@ -1032,6 +1068,9 @@ export function CredentialsEditor({
   onResetEducation,
   onSaveCertifications,
   onResetCertifications,
+  onMediaAdded,
+  onError,
+  onSuccess,
   saving,
   eduDirty,
   certDirty,
@@ -1044,10 +1083,70 @@ export function CredentialsEditor({
   onResetEducation: () => void;
   onSaveCertifications: () => void;
   onResetCertifications: () => void;
+  onMediaAdded: (asset: MediaRecord) => void;
+  onError: (msg: string) => void;
+  onSuccess: (msg: string) => void;
   saving: boolean;
   eduDirty: boolean;
   certDirty: boolean;
 }) {
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+
+  const uploadCertificateFile = async (idx: number, file: File) => {
+    const allowedMime = ["image/jpeg", "image/png", "application/pdf"];
+    if (!allowedMime.includes(file.type)) {
+      onError("Only JPG, PNG, and PDF certificate files are allowed.");
+      return;
+    }
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+      onError("Certificate file must be 5 MB or smaller.");
+      return;
+    }
+
+    setUploadingIdx(idx);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/certificates/upload", {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        url?: string;
+        public_id?: string;
+        format?: string;
+        kind?: string;
+      };
+      if (!res.ok || !data.url) {
+        onError(data.error || "Certificate upload failed.");
+        return;
+      }
+
+      if (data.public_id) {
+        onMediaAdded({
+          url: data.url,
+          public_id: data.public_id,
+          format: data.format || data.kind || "png",
+          createdAt: new Date().toISOString(),
+        });
+      }
+
+      const next = certifications.items.slice();
+      if (next[idx]) {
+        next[idx] = { ...next[idx], file: data.url };
+        onCertificationsChange({ items: next });
+      }
+      onSuccess(
+        `Uploaded ${file.name} (${(data.kind || "file").toUpperCase()}). Click "Save certifications" to publish.`,
+      );
+    } catch {
+      onError("Network error uploading certificate.");
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
+
   return (
     <div className="space-y-10">
       <div className="space-y-4">
@@ -1312,17 +1411,45 @@ export function CredentialsEditor({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Certificate file path or URL" hint="/certificates/name.pdf (.jpg / .png) or https://...">
-                  <input
-                    className={inputCls}
-                    value={cert.file}
-                    placeholder="/certificates/aws-prompt-engineering.pdf"
-                    onChange={(e) => {
-                      const next = certifications.items.slice();
-                      next[idx] = { ...cert, file: e.target.value };
-                      onCertificationsChange({ items: next });
-                    }}
-                  />
+                <Field label="Certificate file path or URL" hint="/certificates/name.pdf (.jpg / .png) or uploaded URL">
+                  <div className="space-y-2">
+                    <input
+                      className={inputCls}
+                      value={cert.file}
+                      placeholder="/certificates/aws-prompt-engineering.pdf"
+                      onChange={(e) => {
+                        const next = certifications.items.slice();
+                        next[idx] = { ...cert, file: e.target.value };
+                        onCertificationsChange({ items: next });
+                      }}
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-electric/30 bg-electric/5 px-3 py-1.5 text-xs font-semibold text-electric transition hover:bg-electric/10">
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                          className="sr-only"
+                          disabled={uploadingIdx === idx}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) void uploadCertificateFile(idx, file);
+                          }}
+                        />
+                        {uploadingIdx === idx ? "Uploading..." : "Upload Certificate (JPG / PNG / PDF)"}
+                      </label>
+                      {cert.file ? (
+                        <a
+                          href={cert.file}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl border border-ink/15 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-ink/30"
+                        >
+                          Preview
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
                 </Field>
                 <Field label="Credential verify URL (optional)">
                   <input
@@ -1345,48 +1472,63 @@ export function CredentialsEditor({
   );
 }
 
-export function ContactEditor({
+function ClearableUrlInput({
+  value,
+  placeholder,
+  onChange,
+  onClear,
+  type = "text",
+}: {
+  value: string;
+  placeholder?: string;
+  onChange: (next: string) => void;
+  onClear: () => void;
+  type?: string;
+}) {
+  return (
+    <div className="flex gap-2">
+      <input
+        type={type}
+        className={inputCls}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={onClear}
+          className="shrink-0 rounded-xl border border-ink/15 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+        >
+          Clear
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function ContactLinksFields({
   value,
   onChange,
+  includeLocation = false,
+  heroPhoneToggle,
 }: {
   value: ContactContent;
   onChange: (next: ContactContent) => void;
+  includeLocation?: boolean;
+  heroPhoneToggle?: { checked: boolean; onChange: (next: boolean) => void };
 }) {
   return (
-    <div className="space-y-6">
-      <Field label="Footer CTA Heading">
-        <input
-          className={inputCls}
-          value={value.ctaHeading}
-          onChange={(e) => onChange({ ...value, ctaHeading: e.target.value })}
-        />
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Footer Bio Line">
-          <input
-            className={inputCls}
-            value={value.footerBio}
-            onChange={(e) => onChange({ ...value, footerBio: e.target.value })}
-          />
-        </Field>
-        <Field label="Copyright Text">
-          <input
-            className={inputCls}
-            value={value.copyrightText}
-            onChange={(e) => onChange({ ...value, copyrightText: e.target.value })}
-          />
-        </Field>
-      </div>
-
+    <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={cardCls + " space-y-3"}>
-          <Field label="Email address">
-            <input
+          <Field label="Email address" hint="Leave blank or turn off toggle to hide email">
+            <ClearableUrlInput
               type="email"
-              className={inputCls}
               value={value.email}
-              onChange={(e) => onChange({ ...value, email: e.target.value })}
+              placeholder="you@example.com"
+              onChange={(email) => onChange({ ...value, email })}
+              onClear={() => onChange({ ...value, email: "", showEmail: false })}
             />
           </Field>
           <Toggle
@@ -1397,50 +1539,74 @@ export function ContactEditor({
         </div>
 
         <div className={cardCls + " space-y-3"}>
-          <Field label="Phone number" hint="Never sent to public HTML unless toggle below is enabled">
-            <input
-              className={inputCls}
+          <Field label="Mobile / Phone number" hint="Click Clear to remove, or use toggles below to hide from Hero or site">
+            <ClearableUrlInput
               value={value.phone}
-              onChange={(e) => onChange({ ...value, phone: e.target.value })}
               placeholder="+91 ..."
+              onChange={(phone) => onChange({ ...value, phone })}
+              onClear={() => {
+                onChange({ ...value, phone: "", showPhone: false });
+                if (heroPhoneToggle) heroPhoneToggle.onChange(false);
+              }}
             />
           </Field>
-          <Toggle
-            label="Show phone on public site"
-            checked={value.showPhone}
-            onChange={(showPhone) => onChange({ ...value, showPhone })}
-          />
+          <div className="flex flex-col gap-2">
+            <Toggle
+              label="Show phone on public site (Footer & API)"
+              checked={value.showPhone}
+              onChange={(showPhone) => {
+                onChange({ ...value, showPhone });
+                if (!showPhone && heroPhoneToggle) heroPhoneToggle.onChange(false);
+              }}
+            />
+            {heroPhoneToggle ? (
+              <Toggle
+                label="Show mobile number in Hero section"
+                checked={heroPhoneToggle.checked && value.showPhone}
+                onChange={(next) => {
+                  heroPhoneToggle.onChange(next);
+                  if (next && !value.showPhone) {
+                    onChange({ ...value, showPhone: true });
+                  }
+                }}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Location">
-          <input
-            className={inputCls}
-            value={value.location}
-            onChange={(e) => onChange({ ...value, location: e.target.value })}
-          />
-        </Field>
-        <Field label="GitHub URL">
-          <input
-            className={inputCls}
+        {includeLocation ? (
+          <Field label="Location">
+            <input
+              className={inputCls}
+              value={value.location}
+              onChange={(e) => onChange({ ...value, location: e.target.value })}
+            />
+          </Field>
+        ) : null}
+        <Field label="GitHub URL (optional)">
+          <ClearableUrlInput
             value={value.github}
-            onChange={(e) => onChange({ ...value, github: e.target.value })}
+            placeholder="https://github.com/username"
+            onChange={(github) => onChange({ ...value, github })}
+            onClear={() => onChange({ ...value, github: "" })}
           />
         </Field>
-        <Field label="LinkedIn URL">
-          <input
-            className={inputCls}
+        <Field label="LinkedIn URL (optional)">
+          <ClearableUrlInput
             value={value.linkedin}
-            onChange={(e) => onChange({ ...value, linkedin: e.target.value })}
+            placeholder="https://www.linkedin.com/in/..."
+            onChange={(linkedin) => onChange({ ...value, linkedin })}
+            onClear={() => onChange({ ...value, linkedin: "" })}
           />
         </Field>
         <Field label="Instagram URL (optional)">
-          <input
-            className={inputCls}
+          <ClearableUrlInput
             value={value.instagram}
-            onChange={(e) => onChange({ ...value, instagram: e.target.value })}
             placeholder="https://instagram.com/..."
+            onChange={(instagram) => onChange({ ...value, instagram })}
+            onClear={() => onChange({ ...value, instagram: "" })}
           />
         </Field>
       </div>
@@ -1509,19 +1675,122 @@ export function ContactEditor({
   );
 }
 
+export function ContactEditor({
+  value,
+  onChange,
+}: {
+  value: ContactContent;
+  onChange: (next: ContactContent) => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <Field label="Footer CTA Heading">
+        <input
+          className={inputCls}
+          value={value.ctaHeading}
+          onChange={(e) => onChange({ ...value, ctaHeading: e.target.value })}
+        />
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Footer Bio Line">
+          <input
+            className={inputCls}
+            value={value.footerBio}
+            onChange={(e) => onChange({ ...value, footerBio: e.target.value })}
+          />
+        </Field>
+        <Field label="Copyright Text">
+          <input
+            className={inputCls}
+            value={value.copyrightText}
+            onChange={(e) => onChange({ ...value, copyrightText: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <ContactLinksFields value={value} onChange={onChange} includeLocation />
+    </div>
+  );
+}
+
 export function SeoEditor({
   value,
   onChange,
   onMediaAdded,
   onMediaRemoved,
   onError,
+  onSuccess,
 }: {
   value: SeoContent;
   onChange: (next: SeoContent) => void;
   onMediaAdded: (asset: MediaRecord) => void;
   onMediaRemoved: (publicId: string) => void;
   onError: (msg: string) => void;
+  onSuccess: (msg: string) => void;
 }) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [confirmEnvReset, setConfirmEnvReset] = useState(false);
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+    if (!parsed.success) {
+      onError(parsed.error.issues[0]?.message || "Please check your password fields.");
+      return;
+    }
+
+    setPwBusy(true);
+    try {
+      const res = await fetch("/api/admin/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        onError(data.error || "Could not update admin password.");
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      onSuccess("Admin password updated immediately. Your current session remains active.");
+    } catch {
+      onError("Network error updating admin password.");
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
+  const handleResetToEnv = async () => {
+    setPwBusy(true);
+    try {
+      const res = await fetch("/api/admin/password", { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        onError(data.error || "Could not reset password to environment default.");
+        return;
+      }
+      setConfirmEnvReset(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      onSuccess("Admin password reset to ADMIN_PASSWORD_HASH environment variable.");
+    } catch {
+      onError("Network error resetting admin password.");
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
@@ -1557,6 +1826,92 @@ export function SeoEditor({
         onDeleted={onMediaRemoved}
         onError={onError}
       />
+
+      <div className={cardCls}>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-ink">Admin Password</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Change the owner login password directly without editing environment variables. Updates take effect immediately and invalidate older sessions.
+            </p>
+          </div>
+          {!confirmEnvReset ? (
+            <button
+              type="button"
+              disabled={pwBusy}
+              onClick={() => setConfirmEnvReset(true)}
+              className="rounded-xl border border-ink/15 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-ink/30 disabled:opacity-50"
+            >
+              Reset to env default
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={pwBusy}
+                onClick={() => void handleResetToEnv()}
+                className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+              >
+                {pwBusy ? "Resetting..." : "Confirm reset"}
+              </button>
+              <button
+                type="button"
+                disabled={pwBusy}
+                onClick={() => setConfirmEnvReset(false)}
+                className="rounded-xl border border-ink/15 px-3 py-1.5 text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={(e) => void handlePasswordChange(e)} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Current password">
+              <input
+                type="password"
+                autoComplete="current-password"
+                className={inputCls}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </Field>
+            <Field label="New password" hint="At least 8 characters">
+              <input
+                type="password"
+                autoComplete="new-password"
+                className={inputCls}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                minLength={8}
+                required
+              />
+            </Field>
+            <Field label="Confirm new password">
+              <input
+                type="password"
+                autoComplete="new-password"
+                className={inputCls}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                minLength={8}
+                required
+              />
+            </Field>
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={pwBusy || !currentPassword || !newPassword || !confirmPassword}
+              className="rounded-full bg-electric px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50"
+            >
+              {pwBusy ? "Updating..." : "Update admin password"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

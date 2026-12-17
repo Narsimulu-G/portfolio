@@ -25,6 +25,8 @@ export const DEFAULT_CONTENT: PortfolioContent = {
       public_id: "",
     },
     backgroundVideoUrl: "/videos/hero-bg.mp4",
+    showLinksRow: true,
+    showPhoneInHero: false,
   },
   about: {
     eyebrow: "01 / The Approach",

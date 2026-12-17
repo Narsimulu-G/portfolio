@@ -15,9 +15,8 @@ export async function proxy(request: NextRequest) {
   const authenticated = await verifySessionToken(token);
 
   if (isLoginRoute) {
-    if (pathname === "/admin/login" && authenticated) {
-      return NextResponse.redirect(new URL("/admin", request.url));
-    }
+    // Let AdminLoginPage handle authenticated redirects via getAdminSession()
+    // so stale sessionVersion cookies don't bounce between /admin and /admin/login.
     const res = NextResponse.next();
     if (pathname.startsWith("/admin")) {
       res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
